@@ -1,30 +1,96 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#07080b" />
   <title>MEAT TAQVO · Чаты и звонки</title>
+  <link rel="preconnect" href="https://telegram.org" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Onest:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    /* ==========================================================================
+       MEAT TAQVO ORIGINAL DESIGN SYSTEM — STUDIO SHELL, CRIMSON, GOLD, SMOKED GLASS
+       ========================================================================== */
     :root {
-      --bg: #0a0a0c;
-      --surface: #141519;
-      --surface-2: #1c1e24;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text: #f3f5f8;
-      --muted: #8b92a1;
-      --signal: #2aabee;
-      --signal-soft: rgba(42, 171, 238, 0.14);
-      --ok: #22c55e;
-      --ok-soft: rgba(34, 197, 94, 0.14);
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
+      --bg: #07080b;
+      --bg-deep: #040507;
+      --surface: #14161b;
+      --surface-raised: #1c1f26;
+      --surface-subtle: rgba(255, 255, 255, 0.052);
+      --surface-hover: rgba(255, 255, 255, 0.095);
+      --border-subtle: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.145);
+
+      --ink: #f1f2f4;
+      --muted: #8e94a0;
+
+      --brand: #9e1b24;
+      --brand-mid: #b81d2c;
+      --brand-light: #e13a4b;
+      --brand-deep: #5c0e14;
+      --brand-tint: rgba(184, 29, 44, 0.16);
+      --brand-ink: #f5b0b6;
+
+      --gold: #dfb56a;
+      --gold-tint: rgba(223, 181, 106, 0.14);
+      --emerald: #34d399;
+      --emerald-tint: rgba(52, 211, 153, 0.14);
+      --error: #ef5361;
+      --error-tint: rgba(239, 83, 97, 0.14);
+
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.072) 0%, rgba(19, 22, 30, 0.68) 56%, rgba(123, 12, 22, 0.08) 100%);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --header-bg: rgba(7, 8, 11, 0.88);
+      --input-bg: rgba(10, 12, 17, 0.78);
+      --bubble-out-bg: linear-gradient(155deg, rgba(158, 27, 36, 0.24) 0%, rgba(28, 22, 27, 0.92) 72%);
+      --bubble-out-border: rgba(225, 58, 75, 0.34);
+
       --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px));
       --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
       --tg-head-pad: var(--tg-content-safe-area-inset-top, 0px);
       --tg-foot-pad: var(--tg-content-safe-area-inset-bottom, 0px);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #e7ebf1;
+      --bg-deep: #d9e0ea;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-raised: rgba(244, 247, 251, 0.96);
+      --surface-subtle: rgba(17, 19, 25, 0.05);
+      --surface-hover: rgba(17, 19, 25, 0.09);
+      --border-subtle: rgba(17, 19, 25, 0.11);
+      --border-strong: rgba(17, 19, 25, 0.19);
+
+      --ink: #111319;
+      --muted: #586071;
+
+      --brand: #9e1b24;
+      --brand-mid: #a31624;
+      --brand-light: #b82130;
+      --brand-deep: #6b0f16;
+      --brand-tint: rgba(163, 22, 36, 0.11);
+      --brand-ink: #8f1420;
+
+      --gold: #9a6312;
+      --gold-tint: rgba(154, 99, 18, 0.12);
+      --emerald: #0b7f5d;
+      --emerald-tint: rgba(11, 127, 93, 0.12);
+      --error: #be1e2d;
+      --error-tint: rgba(190, 30, 45, 0.11);
+
+      --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 253, 0.84) 68%, rgba(255, 245, 246, 0.76) 100%);
+      --glass-border: rgba(255, 255, 255, 0.96);
+      --glass-shadow: 0 14px 36px rgba(17, 19, 25, 0.08), inset 0 1px 0 #ffffff;
+      --header-bg: rgba(231, 235, 241, 0.88);
+      --input-bg: rgba(255, 255, 255, 0.92);
+      --bubble-out-bg: linear-gradient(155deg, rgba(163, 22, 36, 0.11) 0%, rgba(255, 255, 255, 0.96) 72%);
+      --bubble-out-border: rgba(163, 22, 36, 0.28);
     }
 
     * {
@@ -38,21 +104,93 @@
       width: 100%;
       height: var(--tg-viewport-stable-height, 100dvh);
       background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Onest", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       font-variant-numeric: tabular-nums;
       overflow: hidden;
       overscroll-behavior: none;
     }
 
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+    }
+    .display-num {
+      font-family: "Barlow Condensed", "Plus Jakarta Sans", sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    /* Ambient studio crimson glow */
+    .studio-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 84% 42% at 50% -10%, rgba(158, 27, 36, 0.22) 0%, rgba(158, 27, 36, 0.04) 44%, transparent 72%),
+        radial-gradient(circle at 86% 18%, rgba(223, 181, 106, 0.08) 0%, transparent 40%);
+    }
+    :root[data-theme="light"] .studio-glow {
+      background:
+        radial-gradient(ellipse 84% 42% at 50% -10%, rgba(158, 27, 36, 0.10) 0%, transparent 65%),
+        radial-gradient(circle at 86% 18%, rgba(154, 99, 18, 0.06) 0%, transparent 40%);
+    }
+
+    /* Boot Splash (matching original MEAT TAQVO) */
+    .boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse 72% 52% at 50% -6%, #181317 0%, #07080b 65%, #040507 100%);
+      transition: opacity 0.28s var(--ease-out), visibility 0.28s;
+    }
+    .boot-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .boot-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: #14161b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 40px rgba(0, 0, 0, 0.56);
+      letter-spacing: 0.1em;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f1f2f4;
+    }
+
+    /* Original Taqvo Crimson Medallion */
+    .taqvo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: radial-gradient(circle at 34% 24%, #c4343e 0%, #9e1b24 56%, #5c0e14 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 224, 226, 0.34), inset 0 -2px 3px rgba(34, 4, 7, 0.65), 0 6px 18px rgba(158, 27, 36, 0.36);
+      color: #f8f5f5;
+    }
+    .taqvo-mark.lg {
+      width: 56px;
+      height: 56px;
+    }
+
+    /* Shell with 2 sliding views */
     .shell {
       position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 520px;
       height: 100%;
       margin: 0 auto;
       overflow: hidden;
-      background: var(--bg);
     }
 
     .view {
@@ -60,86 +198,116 @@
       inset: 0;
       display: flex;
       flex-direction: column;
-      background: var(--bg);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      background: transparent;
+      transition: transform 0.32s var(--ease-out), opacity 0.26s ease;
       will-change: transform;
     }
 
-    #viewList {
-      transform: translate3d(0, 0, 0);
-      z-index: 1;
-    }
+    #viewList { transform: translate3d(0, 0, 0); z-index: 1; }
     .shell.chat-open #viewList {
       transform: translate3d(-24%, 0, 0);
-      opacity: 0.45;
+      opacity: 0.35;
       pointer-events: none;
     }
 
     #viewChat {
       transform: translate3d(100%, 0, 0);
       z-index: 2;
-      box-shadow: -16px 0 40px rgba(0, 0, 0, 0.55);
+      background: var(--bg);
+      box-shadow: -18px 0 44px rgba(0, 0, 0, 0.56);
     }
-    .shell.chat-open #viewChat {
-      transform: translate3d(0, 0, 0);
-    }
+    .shell.chat-open #viewChat { transform: translate3d(0, 0, 0); }
 
+    /* Header */
     .header {
       flex: 0 0 auto;
       padding: calc(12px + var(--safe-top) + var(--tg-head-pad)) 16px 12px;
-      background: rgba(10, 10, 12, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .title-group h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    .title-sub {
+    .brand-text { min-width: 0; }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: "Barlow Condensed", "Plus Jakarta Sans", sans-serif;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+    .brand-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--brand-tint);
+      border: 1px solid rgba(225, 58, 75, 0.32);
+      color: var(--brand-ink);
+    }
+    .brand-sub {
       margin-top: 3px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       display: flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .live-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-tint);
+      flex: 0 0 auto;
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex: 0 0 auto;
     }
 
     .icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
       background: var(--surface);
-      color: var(--text);
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex: 0 0 auto;
-      transition: transform 0.14s ease, background-color 0.14s ease;
+      transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
-    .icon-btn:active { transform: scale(0.92); background: var(--surface-2); }
+    .icon-btn:active { transform: scale(0.92); background: var(--surface-raised); }
 
+    /* Stats Strip (Smoked Glass) */
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -147,23 +315,31 @@
       margin-top: 12px;
     }
     .stat-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 15px;
       padding: 9px 11px;
     }
     .stat-num {
-      font-size: 18px;
+      font-family: "Barlow Condensed", "Plus Jakarta Sans", sans-serif;
+      font-size: 24px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
+      line-height: 1.05;
+      color: var(--ink);
     }
+    .stat-tile.gold .stat-num { color: var(--gold); }
+    .stat-tile.crimson .stat-num { color: var(--brand-light); }
     .stat-lbl {
-      font-size: 11px;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--muted);
       margin-top: 2px;
     }
 
+    /* Search & Filter Pills */
     .search-box {
       position: relative;
       margin-top: 10px;
@@ -181,14 +357,14 @@
       height: 40px;
       padding: 0 12px 0 36px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+      border: 1px solid var(--border-subtle);
+      background: var(--input-bg);
+      color: var(--ink);
       font: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
     }
-    .search-input:focus { border-color: rgba(42, 171, 238, 0.55); }
+    .search-input:focus { border-color: rgba(225, 58, 75, 0.55); }
 
     .filters {
       display: flex;
@@ -203,32 +379,40 @@
       height: 32px;
       padding: 0 12px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-subtle);
       background: var(--surface);
       color: var(--muted);
       font: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       cursor: pointer;
-      transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+      transition: all 0.16s var(--ease-out);
+    }
+    .filter-pill .pill-cnt {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      opacity: 0.85;
     }
     .filter-pill.active {
-      background: var(--text);
-      color: #0a0a0c;
-      border-color: var(--text);
+      background: linear-gradient(135deg, var(--brand-mid), var(--brand));
+      color: #ffffff;
+      border-color: rgba(225, 58, 75, 0.55);
+      box-shadow: 0 6px 18px rgba(158, 27, 36, 0.34);
     }
 
+    /* Scroll Area */
     .scroll-body {
       flex: 1 1 auto;
       overflow-y: auto;
       overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 14px calc(24px + var(--safe-bottom) + var(--tg-foot-pad));
+      padding: 12px 14px calc(26px + var(--safe-bottom) + var(--tg-foot-pad));
     }
 
+    /* Thread Row (Smoked Glass Card) */
     .thread-card {
       width: 100%;
       text-align: left;
@@ -236,44 +420,45 @@
       align-items: center;
       gap: 12px;
       padding: 12px;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
       border-radius: 18px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      box-shadow: var(--glass-shadow);
+      color: var(--ink);
       font: inherit;
       cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .thread-card:active {
       transform: scale(0.985);
-      background: var(--surface-2);
-      border-color: var(--border-strong);
+      border-color: rgba(225, 58, 75, 0.45);
     }
 
     .avatar {
       width: 46px;
       height: 46px;
-      border-radius: 999px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-family: "Barlow Condensed", "Plus Jakarta Sans", sans-serif;
+      font-size: 19px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #ffffff;
+      letter-spacing: 0.03em;
+      color: #f8f5f5;
       flex: 0 0 auto;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .avatar.sm {
-      width: 36px;
-      height: 36px;
-      font-size: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      font-size: 16px;
     }
 
-    .thread-main {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
+    .thread-main { flex: 1 1 auto; min-width: 0; }
     .thread-top {
       display: flex;
       align-items: baseline;
@@ -281,27 +466,28 @@
       gap: 8px;
     }
     .thread-name {
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 14.5px;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .thread-time {
-      font-size: 11.5px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
       color: var(--muted);
       flex: 0 0 auto;
     }
     .thread-preview {
       margin-top: 3px;
-      font-size: 13px;
-      color: #b4bac7;
+      font-size: 12.8px;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .thread-meta {
-      margin-top: 6px;
+      margin-top: 7px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -311,41 +497,53 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 11px;
+      font-size: 10.8px;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 2.5px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
       color: var(--muted);
     }
-    .meta-chip.call { background: var(--ok-soft); color: #4ade80; }
-    .meta-chip.msg { background: var(--signal-soft); color: #7dd3fc; }
-    .meta-chip.debt { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+    .meta-chip.call {
+      background: var(--emerald-tint);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: var(--emerald);
+    }
+    .meta-chip.msg {
+      background: var(--brand-tint);
+      border-color: rgba(225, 58, 75, 0.28);
+      color: var(--brand-ink);
+    }
+    .meta-chip.debt {
+      background: var(--gold-tint);
+      border-color: rgba(223, 181, 106, 0.34);
+      color: var(--gold);
+    }
 
+    /* Chat Header */
     .chat-header-row {
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .chat-user-info {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
+    .chat-user-info { flex: 1 1 auto; min-width: 0; }
     .chat-user-name {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .chat-user-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    /* Chat Timeline */
     .chat-body {
       flex: 1 1 auto;
       overflow-y: auto;
@@ -359,11 +557,12 @@
 
     .date-divider {
       align-self: center;
-      font-size: 11px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
       font-weight: 600;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
+      color: var(--gold);
+      background: var(--gold-tint);
+      border: 1px solid rgba(223, 181, 106, 0.25);
       padding: 3px 10px;
       border-radius: 999px;
       margin: 4px 0;
@@ -372,7 +571,7 @@
     .bubble-wrap {
       display: flex;
       flex-direction: column;
-      max-width: 88%;
+      max-width: 89%;
     }
     .bubble-wrap.out { align-self: flex-end; align-items: flex-end; }
     .bubble-wrap.in { align-self: flex-start; align-items: flex-start; }
@@ -380,38 +579,39 @@
     .bubble {
       padding: 10px 13px;
       border-radius: 18px;
-      font-size: 14px;
-      line-height: 1.42;
+      font-size: 13.8px;
+      line-height: 1.44;
       word-break: break-word;
       white-space: pre-wrap;
+      box-shadow: var(--glass-shadow);
     }
     .bubble-wrap.out .bubble {
-      background: #13283a;
-      border: 1px solid rgba(42, 171, 238, 0.28);
+      background: var(--bubble-out-bg);
+      border: 1px solid var(--bubble-out-border);
       border-bottom-right-radius: 6px;
     }
     .bubble-wrap.in .bubble {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: var(--surface-raised);
+      border: 1px solid var(--border-subtle);
       border-bottom-left-radius: 6px;
     }
     .bubble.failed {
-      background: #281518 !important;
-      border-color: rgba(239, 68, 68, 0.35) !important;
+      background: var(--error-tint) !important;
+      border-color: rgba(239, 83, 97, 0.4) !important;
     }
 
     .bubble-tag {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.01em;
-      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--gold);
       margin-bottom: 5px;
     }
-    .bubble-wrap.in .bubble-tag { color: #a5b4fc; }
-    .bubble.failed .bubble-tag { color: #fca5a5; }
+    .bubble.failed .bubble-tag { color: var(--error); }
 
     .bubble-foot {
       margin-top: 6px;
@@ -419,23 +619,25 @@
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
-      font-size: 11px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
       color: var(--muted);
     }
 
+    /* Voice Call Card (Original TAQVO Smoked Glass + Emerald/Crimson) */
     .call-card {
       width: 100%;
-      max-width: 94%;
+      max-width: 95%;
       align-self: flex-end;
-      background: var(--surface);
-      border: 1px solid rgba(34, 197, 94, 0.3);
+      background: var(--glass-bg);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      box-shadow: var(--glass-shadow);
       border-radius: 20px;
       border-bottom-right-radius: 6px;
       padding: 12px 13px;
     }
     .call-card.failed {
-      border-color: rgba(239, 68, 68, 0.35);
-      background: #211316;
+      border-color: rgba(239, 83, 97, 0.4);
     }
 
     .call-head {
@@ -453,20 +655,38 @@
     .call-icon {
       width: 34px;
       height: 34px;
-      border-radius: 999px;
-      background: var(--ok-soft);
-      color: #4ade80;
+      border-radius: 11px;
+      background: var(--emerald-tint);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      color: var(--emerald);
       display: flex;
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
     }
     .call-card.failed .call-icon {
-      background: var(--danger-soft);
-      color: #f87171;
+      background: var(--error-tint);
+      border-color: rgba(239, 83, 97, 0.35);
+      color: var(--error);
     }
-    .call-title { font-size: 13.5px; font-weight: 700; }
-    .call-sub { font-size: 11.5px; color: var(--muted); }
+    .call-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zephyr-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      background: var(--gold-tint);
+      color: var(--gold);
+      border: 1px solid rgba(223, 181, 106, 0.3);
+    }
+    .call-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
 
     .player {
       display: flex;
@@ -474,16 +694,17 @@
       gap: 10px;
       padding: 9px 10px;
       border-radius: 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--input-bg);
+      border: 1px solid var(--border-subtle);
     }
     .play-btn {
       width: 40px;
       height: 40px;
-      border-radius: 999px;
+      border-radius: 12px;
       border: none;
-      background: var(--signal);
-      color: #06131c;
+      background: linear-gradient(135deg, var(--brand-light), var(--brand));
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(158, 27, 36, 0.38);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -506,99 +727,200 @@
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: var(--border-strong);
       overflow: hidden;
     }
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--signal);
+      background: linear-gradient(90deg, var(--brand-light), var(--gold));
       border-radius: 999px;
       transition: width 0.08s linear;
     }
     .player-times {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
       color: var(--muted);
       margin-top: 1px;
     }
 
     .script-box {
       margin-top: 9px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
       font-size: 12.5px;
-      line-height: 1.4;
-      color: #cfd6e3;
+      line-height: 1.42;
+      color: var(--ink);
     }
     .script-lbl {
-      font-size: 10.5px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+      letter-spacing: 0.05em;
+      color: var(--gold);
       margin-bottom: 3px;
     }
 
+    /* Locked / Access Denied Screen (Director-Only) */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+    }
+    .lock-screen.visible { display: flex; }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 28px 22px;
+      border-radius: 24px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      text-align: center;
+    }
+    .lock-card h2 {
+      margin: 16px 0 8px;
+      font-family: "Barlow Condensed", "Plus Jakarta Sans", sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .lock-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+    .lock-id {
+      margin-top: 14px;
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--brand-tint);
+      border: 1px solid rgba(225, 58, 75, 0.3);
+      color: var(--brand-ink);
+    }
+
     .state-box {
-      margin: 28px 6px;
+      margin: 24px 4px;
       padding: 24px 16px;
       border-radius: 18px;
       border: 1px dashed var(--border-strong);
-      background: var(--surface);
+      background: var(--glass-bg);
       text-align: center;
       color: var(--muted);
       font-size: 13.5px;
     }
-    .state-box strong { color: var(--text); display: block; margin-bottom: 6px; font-size: 15px; }
+    .state-box strong { color: var(--ink); display: block; margin-bottom: 6px; font-size: 15px; }
     .primary-btn {
       margin-top: 12px;
-      height: 44px;
+      height: 42px;
       padding: 0 18px;
       border-radius: 12px;
       border: none;
-      background: var(--signal);
-      color: #04131d;
+      background: linear-gradient(135deg, var(--brand-light), var(--brand));
+      color: #ffffff;
       font: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(158, 27, 36, 0.35);
     }
   </style>
 </head>
 <body>
+  <div class="studio-glow" aria-hidden="true"></div>
+
+  <!-- Boot Splash -->
+  <div class="boot-splash" id="bootSplash">
+    <div class="boot-badge">
+      <span class="taqvo-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 36 36" fill="none">
+          <path d="M3.5 7.2C6.8 11.4 11.4 13.1 15.6 13.5L18 11.1L20.4 13.5C24.6 13.1 29.2 11.4 32.5 7.2L31.6 15.2C27.2 16.1 22.6 16.4 18 16.4C13.4 16.4 8.8 16.1 4.4 15.2L3.5 7.2Z" fill="currentColor"/>
+          <path d="M9.6 18.8H26.4C24.3 20.8 23.4 22.9 23.2 25.7L22.8 30.1L18 33.4L13.2 30.1L12.8 25.7C12.6 22.9 11.7 20.8 9.6 18.8Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span>MEAT TAQVO</span>
+    </div>
+  </div>
+
+  <!-- Экран строгого закрытого доступа (для всех, кроме 2 директорских Telegram ID) -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div style="display:flex;justify-content:center;">
+        <span class="taqvo-mark lg" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+            <path d="M3.5 7.2C6.8 11.4 11.4 13.1 15.6 13.5L18 11.1L20.4 13.5C24.6 13.1 29.2 11.4 32.5 7.2L31.6 15.2C27.2 16.1 22.6 16.4 18 16.4C13.4 16.4 8.8 16.1 4.4 15.2L3.5 7.2Z" fill="currentColor"/>
+            <path d="M9.6 18.8H26.4C24.3 20.8 23.4 22.9 23.2 25.7L22.8 30.1L18 33.4L13.2 30.1L12.8 25.7C12.6 22.9 11.7 20.8 9.6 18.8Z" fill="currentColor"/>
+          </svg>
+        </span>
+      </div>
+      <h2>Доступ закрыт</h2>
+      <p id="lockMessage">Приложение MEAT TAQVO доступно исключительно авторизованным руководителям внутри Telegram-бота @meat_taqvo_ai_bot.</p>
+      <div class="lock-id" id="lockIdChip" style="display:none;"></div>
+    </div>
+  </div>
+
   <div class="shell" id="shell">
     <!-- ЭКРАН 1: СПИСОК ПОЛЬЗОВАТЕЛЕЙ -->
     <section class="view" id="viewList">
       <header class="header">
         <div class="header-row">
-          <div class="title-group">
-            <h1>Активности</h1>
-            <div class="title-sub">
-              <span class="live-dot" id="activeDot"></span>
-              <span id="activeAccLabel">MEAT TAQVO · Загрузка...</span>
+          <div class="brand-lockup">
+            <span class="taqvo-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 36 36" fill="none">
+                <path d="M3.5 7.2C6.8 11.4 11.4 13.1 15.6 13.5L18 11.1L20.4 13.5C24.6 13.1 29.2 11.4 32.5 7.2L31.6 15.2C27.2 16.1 22.6 16.4 18 16.4C13.4 16.4 8.8 16.1 4.4 15.2L3.5 7.2Z" fill="currentColor"/>
+                <path d="M9.6 18.8H26.4C24.3 20.8 23.4 22.9 23.2 25.7L22.8 30.1L18 33.4L13.2 30.1L12.8 25.7C12.6 22.9 11.7 20.8 9.6 18.8Z" fill="currentColor"/>
+              </svg>
+            </span>
+            <div class="brand-text">
+              <div class="brand-title">
+                <span>TAQVO</span>
+                <span class="brand-pill">AI CALLS</span>
+              </div>
+              <div class="brand-sub">
+                <span class="live-dot" id="activeDot"></span>
+                <span id="activeAccLabel">Загрузка...</span>
+              </div>
             </div>
           </div>
-          <button class="icon-btn" id="btnRefresh" aria-label="Обновить" onclick="loadData(true)">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" />
-            </svg>
-          </button>
+          <div class="head-actions">
+            <button class="icon-btn" id="btnTheme" aria-label="Сменить тему" onclick="toggleTheme()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </button>
+            <button class="icon-btn" aria-label="Обновить" onclick="loadData(true)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="stats">
           <div class="stat-tile">
             <div class="stat-num" id="stUsers">0</div>
-            <div class="stat-lbl">Пользователи</div>
+            <div class="stat-lbl">Контакты</div>
           </div>
-          <div class="stat-tile">
+          <div class="stat-tile gold">
             <div class="stat-num" id="stMsgs">0</div>
             <div class="stat-lbl">Сообщения</div>
           </div>
-          <div class="stat-tile">
+          <div class="stat-tile crimson">
             <div class="stat-num" id="stCalls">0</div>
             <div class="stat-lbl">Звонки</div>
           </div>
@@ -612,14 +934,14 @@
         </div>
 
         <div class="filters">
-          <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">Все <span id="cntAll">0</span></button>
-          <button class="filter-pill" data-filter="calls" onclick="setFilter('calls')">Со звонками <span id="cntCalls">0</span></button>
-          <button class="filter-pill" data-filter="messages" onclick="setFilter('messages')">Сообщения <span id="cntMsgs">0</span></button>
+          <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">Все <span class="pill-cnt" id="cntAll">0</span></button>
+          <button class="filter-pill" data-filter="calls" onclick="setFilter('calls')">Со звонками <span class="pill-cnt" id="cntCalls">0</span></button>
+          <button class="filter-pill" data-filter="messages" onclick="setFilter('messages')">Сообщения <span class="pill-cnt" id="cntMsgs">0</span></button>
         </div>
       </header>
 
       <main class="scroll-body" id="threadsContainer">
-        <div class="state-box">Загрузка списка пользователей...</div>
+        <div class="state-box">Загрузка журнала активностей...</div>
       </main>
     </section>
 
@@ -638,7 +960,7 @@
             <div class="chat-user-sub" id="chatSub">Загрузка...</div>
           </div>
           <button class="icon-btn" aria-label="Обновить чат" onclick="loadData(true)">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" />
             </svg>
           </button>
@@ -646,31 +968,44 @@
       </header>
 
       <main class="chat-body" id="chatTimeline">
-        <div class="state-box">Загрузка чата и записей звонков...</div>
+        <div class="state-box">Загрузка переписки и записей...</div>
       </main>
     </section>
   </div>
 
   <script>
-    // Публичный URL и публичный anon-ключ Supabase (безопасны для статики; доступ проверяется на сервере через HMAC-SHA256 Telegram initData)
     const SUPABASE_URL = "https://xhbfmqsjuthutwduhtha.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhoYmZtcXNqdXRodXR3ZHVodGhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzI0MjcsImV4cCI6MjExMjc0ODQyN30.nOYSieTcvzwCCU3AhOojUYQ9b8ItJajsdr1KvgjGRTo";
     const STORAGE_BUCKET = "call-recordings";
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    function applyTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("taqvo_miniapp_theme", next);
+      const bg = next === "light" ? "#e7ebf1" : "#07080b";
+      try {
+        tg?.setHeaderColor?.(bg);
+        tg?.setBackgroundColor?.(bg);
+      } catch (_) {}
+    }
+
+    function toggleTheme() {
+      haptic("light");
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    applyTheme(localStorage.getItem("taqvo_miniapp_theme") || "dark");
+
     if (tg) {
       try {
         tg.ready();
         tg.expand();
-        tg.setHeaderColor("#0a0a0c");
-        tg.setBackgroundColor("#0a0a0c");
         if (tg.BackButton) tg.BackButton.onClick(() => closeChat());
       } catch (_) {}
     }
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramSecret = urlParams.get("secret") || "";
-    if (paramSecret) localStorage.setItem("taqvo_miniapp_secret", paramSecret);
 
     let allThreads = [];
     let threadMap = {};
@@ -688,12 +1023,12 @@
     }
 
     const AVATAR_PALETTES = [
-      "linear-gradient(135deg, #2563eb, #1d4ed8)",
-      "linear-gradient(135deg, #059669, #047857)",
-      "linear-gradient(135deg, #7c3aed, #5b21b6)",
-      "linear-gradient(135deg, #d97706, #b45309)",
-      "linear-gradient(135deg, #0891b2, #0e7490)",
-      "linear-gradient(135deg, #db2777, #9d174d)",
+      "linear-gradient(135deg, #b81d2c, #6b0f16)",
+      "linear-gradient(135deg, #b78738, #785315)",
+      "linear-gradient(135deg, #2b5876, #182b3a)",
+      "linear-gradient(135deg, #167a5c, #0c4534)",
+      "linear-gradient(135deg, #6d3b69, #3b1c39)",
+      "linear-gradient(135deg, #3b4252, #1e222a)",
     ];
 
     function avatarStyle(name) {
@@ -714,8 +1049,7 @@
       if (!iso) return "";
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return "";
-      const now = new Date();
-      if (d.toDateString() === now.toDateString()) {
+      if (d.toDateString() === new Date().toDateString()) {
         return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
       }
       return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "short" });
@@ -843,28 +1177,32 @@
       return list;
     }
 
-    function renderAuthPrompt(msg) {
-      document.getElementById("threadsContainer").innerHTML = `
-        <div class="state-box">
-          <strong>Доступ только через бота</strong>
-          <div>${esc(msg || "Откройте Mini App через Telegram-бота @meat_taqvo_ai_bot или введите ключ доступа для браузера.")}</div>
-          <input id="manualKeyInput" type="password" class="search-input" style="margin-top:12px;padding-left:12px;" placeholder="Ключ доступа (для браузера)" />
-          <button class="primary-btn" onclick="saveManualKey()">Войти</button>
-        </div>
-      `;
+    function hideSplash() {
+      document.getElementById("bootSplash")?.classList.add("hidden");
     }
 
-    function saveManualKey() {
-      const val = (document.getElementById("manualKeyInput")?.value || "").trim();
-      if (!val) return;
-      localStorage.setItem("taqvo_miniapp_secret", val);
-      loadData(true);
+    function showAccessDenied(message) {
+      document.getElementById("lockMessage").textContent = message;
+      const tgUserId = tg?.initDataUnsafe?.user?.id;
+      const chip = document.getElementById("lockIdChip");
+      if (tgUserId) {
+        chip.textContent = `Ваш Telegram ID: ${tgUserId}`;
+        chip.style.display = "inline-block";
+      } else {
+        chip.style.display = "none";
+      }
+      document.getElementById("lockScreen").classList.add("visible");
+      hideSplash();
     }
 
     async function loadData(withHaptic = false) {
       if (withHaptic) haptic("light");
       const initData = tg?.initData || "";
-      const secret = localStorage.getItem("taqvo_miniapp_secret") || "";
+
+      if (!initData) {
+        showAccessDenied("Откройте приложение внутри Telegram-бота @meat_taqvo_ai_bot. Доступ разрешён только двум авторизованным руководителям MEAT TAQVO.");
+        return;
+      }
 
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/taqvo_miniapp_data`, {
@@ -874,17 +1212,19 @@
             "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ p_init_data: initData, p_secret: secret }),
+          body: JSON.stringify({ p_init_data: initData, p_secret: "" }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          const msg = data.message || `Ошибка ${res.status}`;
-          if (msg.includes("UNAUTHORIZED") || res.status === 401) {
-            renderAuthPrompt(msg.replace(/^UNAUTHORIZED:\s*/, ""));
+          const msg = String(data.message || `Ошибка ${res.status}`);
+          if (msg.includes("FORBIDDEN") || msg.includes("UNAUTHORIZED") || res.status === 401 || res.status === 403) {
+            showAccessDenied(msg.replace(/^(FORBIDDEN|UNAUTHORIZED):\s*/, ""));
             return;
           }
           throw new Error(msg);
         }
+
+        document.getElementById("lockScreen").classList.remove("visible");
 
         allThreads = buildThreadsFromPayload(data);
         threadMap = {};
@@ -897,11 +1237,11 @@
         document.getElementById("stMsgs").textContent = totalMsgs;
         document.getElementById("stCalls").textContent = totalCalls;
 
+        const viewer = data.viewer?.label ? data.viewer.label.split(" ")[0] : "";
         const acc = data.active_account;
-        document.getElementById("activeAccLabel").textContent = acc
-          ? `${acc.label} · ${acc.phone}`
-          : "Аккаунт Userbot не подключён";
-        document.getElementById("activeDot").style.background = acc ? "var(--ok)" : "var(--warn)";
+        const accTxt = acc ? `${acc.phone}` : "Userbot не подключён";
+        document.getElementById("activeAccLabel").textContent = viewer ? `${viewer} · ${accTxt}` : accTxt;
+        document.getElementById("activeDot").style.background = acc ? "var(--emerald)" : "var(--gold)";
 
         document.getElementById("cntAll").textContent = allThreads.length;
         document.getElementById("cntCalls").textContent = allThreads.filter(t => t.calls_count > 0).length;
@@ -911,7 +1251,9 @@
         if (currentThreadId && threadMap[currentThreadId]) {
           renderChatContent(threadMap[currentThreadId]);
         }
+        hideSplash();
       } catch (err) {
+        hideSplash();
         document.getElementById("threadsContainer").innerHTML = `
           <div class="state-box">
             <strong>Ошибка загрузки</strong>
@@ -977,14 +1319,14 @@
       }).join("");
     }
 
-    const PLAY_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
-    const PAUSE_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+    const PLAY_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
+    const PAUSE_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
 
     const EVENT_LABELS = {
       thank_you: "Благодарность за покупку",
-      warning_1: "Предупреждение 1/3",
-      warning_2: "Предупреждение 2/3",
-      warning_3: "Финальное предупреждение 3/3",
+      warning_1: "Предупреждение 1 / 3",
+      warning_2: "Предупреждение 2 / 3",
+      warning_3: "Финальное предупреждение 3 / 3",
     };
 
     function stopActiveAudio() {
@@ -1056,7 +1398,7 @@
                     </svg>
                   </div>
                   <div>
-                    <div class="call-title">Голосовой звонок · Zephyr</div>
+                    <div class="call-title">Голосовой звонок <span class="zephyr-tag">ZEPHYR</span></div>
                     <div class="call-sub">${failed ? "Не дозвонился" : (recUrl ? "Запись разговора прикреплена" : "Звонок выполнен")}${item.account_phone ? ` · ${esc(item.account_phone)}` : ""}</div>
                   </div>
                 </div>
@@ -1079,15 +1421,15 @@
               ` : ""}
 
               ${item.error_text ? `
-                <div class="script-box" style="color:#fca5a5;border-color:rgba(239,68,68,0.3);">
-                  <div class="script-lbl" style="color:#fca5a5;">Причина сбоя</div>
+                <div class="script-box" style="color:var(--error);border-color:rgba(239,83,97,0.35);">
+                  <div class="script-lbl" style="color:var(--error);">Причина сбоя</div>
                   ${esc(item.error_text)}
                 </div>
               ` : ""}
 
               ${item.message_text ? `
                 <div class="script-box">
-                  <div class="script-lbl">Озвучено ботом (Zephyr)</div>
+                  <div class="script-lbl">Озвучено голосом Zephyr</div>
                   ${esc(item.message_text)}
                 </div>
               ` : ""}
