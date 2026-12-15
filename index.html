@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MEAT TAQVO · Чаты и звонки</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #141519;
+      --surface-2: #1c1e24;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f3f5f8;
+      --muted: #8b92a1;
+      --signal: #2aabee;
+      --signal-soft: rgba(42, 171, 238, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px));
+      --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+      --tg-head-pad: var(--tg-content-safe-area-inset-top, 0px);
+      --tg-foot-pad: var(--tg-content-safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: var(--tg-viewport-stable-height, 100dvh);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .shell {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      will-change: transform;
+    }
+
+    #viewList {
+      transform: translate3d(0, 0, 0);
+      z-index: 1;
+    }
+    .shell.chat-open #viewList {
+      transform: translate3d(-24%, 0, 0);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    #viewChat {
+      transform: translate3d(100%, 0, 0);
+      z-index: 2;
+      box-shadow: -16px 0 40px rgba(0, 0, 0, 0.55);
+    }
+    .shell.chat-open #viewChat {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .header {
+      flex: 0 0 auto;
+      padding: calc(12px + var(--safe-top) + var(--tg-head-pad)) 16px 12px;
+      background: rgba(10, 10, 12, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .title-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+      flex: 0 0 auto;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); background: var(--surface-2); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 11px;
+    }
+    .stat-num {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-top: 10px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px 0 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: rgba(42, 171, 238, 0.55); }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+    }
+    .filter-pill.active {
+      background: var(--text);
+      color: #0a0a0c;
+      border-color: var(--text);
+    }
+
+    .scroll-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 14px calc(24px + var(--safe-bottom) + var(--tg-foot-pad));
+    }
+
+    .thread-card {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .thread-card:active {
+      transform: scale(0.985);
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      flex: 0 0 auto;
+    }
+    .avatar.sm {
+      width: 36px;
+      height: 36px;
+      font-size: 13px;
+    }
+
+    .thread-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .thread-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .thread-name {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .thread-time {
+      font-size: 11.5px;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+    .thread-preview {
+      margin-top: 3px;
+      font-size: 13px;
+      color: #b4bac7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .thread-meta {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+    }
+    .meta-chip.call { background: var(--ok-soft); color: #4ade80; }
+    .meta-chip.msg { background: var(--signal-soft); color: #7dd3fc; }
+    .meta-chip.debt { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+
+    .chat-header-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chat-user-info {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .chat-user-name {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-user-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 14px calc(28px + var(--safe-bottom) + var(--tg-foot-pad));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .date-divider {
+      align-self: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin: 4px 0;
+    }
+
+    .bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 88%;
+    }
+    .bubble-wrap.out { align-self: flex-end; align-items: flex-end; }
+    .bubble-wrap.in { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 10px 13px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.42;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .bubble-wrap.out .bubble {
+      background: #13283a;
+      border: 1px solid rgba(42, 171, 238, 0.28);
+      border-bottom-right-radius: 6px;
+    }
+    .bubble-wrap.in .bubble {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 6px;
+    }
+    .bubble.failed {
+      background: #281518 !important;
+      border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+
+    .bubble-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #7dd3fc;
+      margin-bottom: 5px;
+    }
+    .bubble-wrap.in .bubble-tag { color: #a5b4fc; }
+    .bubble.failed .bubble-tag { color: #fca5a5; }
+
+    .bubble-foot {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .call-card {
+      width: 100%;
+      max-width: 94%;
+      align-self: flex-end;
+      background: var(--surface);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 20px;
+      border-bottom-right-radius: 6px;
+      padding: 12px 13px;
+    }
+    .call-card.failed {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: #211316;
+    }
+
+    .call-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .call-title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .call-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: #4ade80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .call-card.failed .call-icon {
+      background: var(--danger-soft);
+      color: #f87171;
+    }
+    .call-title { font-size: 13.5px; font-weight: 700; }
+    .call-sub { font-size: 11.5px; color: var(--muted); }
+
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      background: var(--signal);
+      color: #06131c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition: transform 0.14s ease;
+    }
+    .play-btn:active { transform: scale(0.92); }
+
+    .player-track { flex: 1 1 auto; min-width: 0; }
+    .progress-rail {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .progress-bg {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--signal);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+    .player-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .script-box {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #cfd6e3;
+    }
+    .script-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .state-box {
+      margin: 28px 6px;
+      padding: 24px 16px;
+      border-radius: 18px;
+      border: 1px dashed var(--border-strong);
+      background: var(--surface);
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .state-box strong { color: var(--text); display: block; margin-bottom: 6px; font-size: 15px; }
+    .primary-btn {
+      margin-top: 12px;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--signal);
+      color: #04131d;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <!-- ЭКРАН 1: СПИСОК ПОЛЬЗОВАТЕЛЕЙ -->
+    <section class="view" id="viewList">
+      <header class="header">
+        <div class="header-row">
+          <div class="title-group">
+            <h1>Активности</h1>
+            <div class="title-sub">
+              <span class="live-dot" id="activeDot"></span>
+              <span id="activeAccLabel">MEAT TAQVO · Загрузка...</span>
+            </div>
+          </div>
+          <button class="icon-btn" id="btnRefresh" aria-label="Обновить" onclick="loadData(true)">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="stats">
+          <div class="stat-tile">
+            <div class="stat-num" id="stUsers">0</div>
+            <div class="stat-lbl">Пользователи</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="stMsgs">0</div>
+            <div class="stat-lbl">Сообщения</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="stCalls">0</div>
+            <div class="stat-lbl">Звонки</div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="Поиск по имени, фирме или номеру..." oninput="renderThreadList()" />
+        </div>
+
+        <div class="filters">
+          <button class="filter-pill active" data-filter="all" onclick="setFilter('all')">Все <span id="cntAll">0</span></button>
+          <button class="filter-pill" data-filter="calls" onclick="setFilter('calls')">Со звонками <span id="cntCalls">0</span></button>
+          <button class="filter-pill" data-filter="messages" onclick="setFilter('messages')">Сообщения <span id="cntMsgs">0</span></button>
+        </div>
+      </header>
+
+      <main class="scroll-body" id="threadsContainer">
+        <div class="state-box">Загрузка списка пользователей...</div>
+      </main>
+    </section>
+
+    <!-- ЭКРАН 2: ЧАТ И ПРИКРЕПЛЁННЫЕ ЗАПИСИ ЗВОНКОВ -->
+    <section class="view" id="viewChat">
+      <header class="header">
+        <div class="chat-header-row">
+          <button class="icon-btn" aria-label="Назад" onclick="closeChat()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <div class="avatar sm" id="chatAvatar">MT</div>
+          <div class="chat-user-info">
+            <div class="chat-user-name" id="chatName">Пользователь</div>
+            <div class="chat-user-sub" id="chatSub">Загрузка...</div>
+          </div>
+          <button class="icon-btn" aria-label="Обновить чат" onclick="loadData(true)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="chat-body" id="chatTimeline">
+        <div class="state-box">Загрузка чата и записей звонков...</div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    // Публичный URL и публичный anon-ключ Supabase (безопасны для статики; доступ проверяется на сервере через HMAC-SHA256 Telegram initData)
+    const SUPABASE_URL = "https://xhbfmqsjuthutwduhtha.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhoYmZtcXNqdXRodXR3ZHVodGhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzI0MjcsImV4cCI6MjExMjc0ODQyN30.nOYSieTcvzwCCU3AhOojUYQ9b8ItJajsdr1KvgjGRTo";
+    const STORAGE_BUCKET = "call-recordings";
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor("#0a0a0c");
+        tg.setBackgroundColor("#0a0a0c");
+        if (tg.BackButton) tg.BackButton.onClick(() => closeChat());
+      } catch (_) {}
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramSecret = urlParams.get("secret") || "";
+    if (paramSecret) localStorage.setItem("taqvo_miniapp_secret", paramSecret);
+
+    let allThreads = [];
+    let threadMap = {};
+    let currentFilter = "all";
+    let currentThreadId = null;
+    let activeAudio = null;
+    let activePlayerId = null;
+
+    function haptic(style = "light") {
+      try { tg?.HapticFeedback?.impactOccurred?.(style); } catch (_) {}
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    const AVATAR_PALETTES = [
+      "linear-gradient(135deg, #2563eb, #1d4ed8)",
+      "linear-gradient(135deg, #059669, #047857)",
+      "linear-gradient(135deg, #7c3aed, #5b21b6)",
+      "linear-gradient(135deg, #d97706, #b45309)",
+      "linear-gradient(135deg, #0891b2, #0e7490)",
+      "linear-gradient(135deg, #db2777, #9d174d)",
+    ];
+
+    function avatarStyle(name) {
+      let hash = 0;
+      const str = String(name || "MT");
+      for (let i = 0; i < str.length; i++) hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
+    }
+
+    function initials(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "MT";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function formatShortTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const now = new Date();
+      if (d.toDateString() === now.toDateString()) {
+        return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      }
+      return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "short" });
+    }
+
+    function formatDayLabel(iso) {
+      if (!iso) return "Без даты";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "Без даты";
+      if (d.toDateString() === new Date().toDateString()) return "Сегодня";
+      return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+    }
+
+    function formatClock(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatDur(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function resolveRecordingUrl(ref) {
+      if (!ref) return "";
+      const prefix = `storage://${STORAGE_BUCKET}/`;
+      if (ref.startsWith(prefix)) {
+        const filename = ref.slice(prefix.length);
+        return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodeURIComponent(filename)}`;
+      }
+      if (ref.startsWith("https://")) return ref;
+      return "";
+    }
+
+    function parseCounterpartyKey(rawKey, cpMap) {
+      const key = String(rawKey || "").trim() || "TEST";
+      if (cpMap[key]) {
+        const cp = cpMap[key];
+        const sub = [cp.firm, cp.agentPhone].filter(Boolean).join(" · ") || "Контрагент MEAT TAQVO";
+        return { thread_id: key, name: (cp.name || "Без имени").trim(), subtitle: sub, firm: cp.firm || "", contact: cp.agentPhone || "" };
+      }
+      if (key.startsWith("tg:")) {
+        const parts = key.slice(3).split("|");
+        const uid = (parts[0] || "").trim();
+        const name = (parts[1] || "").trim() || `Пользователь ${uid}`;
+        const contact = (parts[2] || "").trim();
+        return { thread_id: key, name, subtitle: contact || `Telegram ID ${uid}`, firm: "", contact };
+      }
+      if (key === "TEST") {
+        return { thread_id: "TEST", name: "Тестовый контакт", subtitle: "Первые тестовые звонки и сообщения", firm: "MEAT TAQVO Test", contact: "" };
+      }
+      return { thread_id: key, name: key, subtitle: "Контакт Telegram", firm: "", contact: key };
+    }
+
+    function buildThreadsFromPayload(payload) {
+      const cps = Array.isArray(payload.counterparties) ? payload.counterparties : [];
+      const orders = Array.isArray(payload.sales_orders) ? payload.sales_orders : [];
+      const logs = Array.isArray(payload.logs) ? payload.logs : [];
+
+      const cpMap = {};
+      cps.forEach(c => { if (c && c.id) cpMap[String(c.id)] = c; });
+
+      const debtByCp = {};
+      orders.forEach(o => {
+        const cid = String(o?.counterpartyId || "");
+        if (!cid) return;
+        const total = Number(o.totalAmount) || 0;
+        const paid = Array.isArray(o.payments) ? o.payments.reduce((s, p) => s + (Number(p?.amount) || 0), 0) : 0;
+        const debt = Math.max(0, Math.round((total - paid) * 100) / 100);
+        const cur = o.currency || "USD";
+        if (!debtByCp[cid]) debtByCp[cid] = { debt: 0, currency: cur };
+        debtByCp[cid].debt = Math.round((debtByCp[cid].debt + debt) * 100) / 100;
+      });
+
+      const grouped = {};
+      logs.forEach(log => {
+        const meta = parseCounterpartyKey(log.counterparty_id, cpMap);
+        const tid = meta.thread_id;
+        if (!grouped[tid]) {
+          const dInfo = debtByCp[tid] || { debt: 0, currency: "USD" };
+          grouped[tid] = {
+            thread_id: tid,
+            name: meta.name,
+            subtitle: meta.subtitle,
+            firm: meta.firm,
+            contact: meta.contact,
+            debt: dInfo.debt,
+            currency: dInfo.currency,
+            messages_count: 0,
+            calls_count: 0,
+            recordings_count: 0,
+            last_activity_at: log.created_at || "",
+            last_preview: "",
+            items: [],
+          };
+        }
+        const g = grouped[tid];
+        const isCall = log.event_type === "call_attempt";
+        const hasRec = Boolean(log.call_recording_path);
+        if (isCall) {
+          g.calls_count += 1;
+          if (hasRec) g.recordings_count += 1;
+        } else {
+          g.messages_count += 1;
+        }
+        if (!g.last_preview) {
+          if (isCall) {
+            g.last_preview = hasRec ? "Голосовой звонок · запись прикреплена" : "Голосовой звонок · Zephyr";
+          } else {
+            const txt = String(log.message_text || log.error_text || "").trim().replace(/\s+/g, " ");
+            g.last_preview = txt.length > 90 ? `${txt.slice(0, 90)}…` : (txt || "Сообщение");
+          }
+        }
+        g.items.push(log);
+      });
+
+      const list = Object.values(grouped).sort((a, b) => String(b.last_activity_at).localeCompare(String(a.last_activity_at)));
+      list.forEach(t => {
+        t.items.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+      });
+      return list;
+    }
+
+    function renderAuthPrompt(msg) {
+      document.getElementById("threadsContainer").innerHTML = `
+        <div class="state-box">
+          <strong>Доступ только через бота</strong>
+          <div>${esc(msg || "Откройте Mini App через Telegram-бота @meat_taqvo_ai_bot или введите ключ доступа для браузера.")}</div>
+          <input id="manualKeyInput" type="password" class="search-input" style="margin-top:12px;padding-left:12px;" placeholder="Ключ доступа (для браузера)" />
+          <button class="primary-btn" onclick="saveManualKey()">Войти</button>
+        </div>
+      `;
+    }
+
+    function saveManualKey() {
+      const val = (document.getElementById("manualKeyInput")?.value || "").trim();
+      if (!val) return;
+      localStorage.setItem("taqvo_miniapp_secret", val);
+      loadData(true);
+    }
+
+    async function loadData(withHaptic = false) {
+      if (withHaptic) haptic("light");
+      const initData = tg?.initData || "";
+      const secret = localStorage.getItem("taqvo_miniapp_secret") || "";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/taqvo_miniapp_data`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_init_data: initData, p_secret: secret }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = data.message || `Ошибка ${res.status}`;
+          if (msg.includes("UNAUTHORIZED") || res.status === 401) {
+            renderAuthPrompt(msg.replace(/^UNAUTHORIZED:\s*/, ""));
+            return;
+          }
+          throw new Error(msg);
+        }
+
+        allThreads = buildThreadsFromPayload(data);
+        threadMap = {};
+        allThreads.forEach(t => { threadMap[t.thread_id] = t; });
+
+        const totalMsgs = allThreads.reduce((s, t) => s + t.messages_count, 0);
+        const totalCalls = allThreads.reduce((s, t) => s + t.calls_count, 0);
+
+        document.getElementById("stUsers").textContent = allThreads.length;
+        document.getElementById("stMsgs").textContent = totalMsgs;
+        document.getElementById("stCalls").textContent = totalCalls;
+
+        const acc = data.active_account;
+        document.getElementById("activeAccLabel").textContent = acc
+          ? `${acc.label} · ${acc.phone}`
+          : "Аккаунт Userbot не подключён";
+        document.getElementById("activeDot").style.background = acc ? "var(--ok)" : "var(--warn)";
+
+        document.getElementById("cntAll").textContent = allThreads.length;
+        document.getElementById("cntCalls").textContent = allThreads.filter(t => t.calls_count > 0).length;
+        document.getElementById("cntMsgs").textContent = allThreads.filter(t => t.messages_count > 0).length;
+
+        renderThreadList();
+        if (currentThreadId && threadMap[currentThreadId]) {
+          renderChatContent(threadMap[currentThreadId]);
+        }
+      } catch (err) {
+        document.getElementById("threadsContainer").innerHTML = `
+          <div class="state-box">
+            <strong>Ошибка загрузки</strong>
+            <div>${esc(err.message)}</div>
+            <button class="primary-btn" onclick="loadData(true)">Повторить</button>
+          </div>
+        `;
+      }
+    }
+
+    function setFilter(next) {
+      haptic("light");
+      currentFilter = next;
+      document.querySelectorAll(".filter-pill").forEach(el => {
+        el.classList.toggle("active", el.dataset.filter === next);
+      });
+      renderThreadList();
+    }
+
+    function renderThreadList() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = allThreads.filter(t => {
+        if (currentFilter === "calls" && !(t.calls_count > 0)) return false;
+        if (currentFilter === "messages" && !(t.messages_count > 0)) return false;
+        if (!q) return true;
+        return `${t.name} ${t.subtitle} ${t.firm} ${t.contact} ${t.last_preview}`.toLowerCase().includes(q);
+      });
+
+      const box = document.getElementById("threadsContainer");
+      if (!filtered.length) {
+        box.innerHTML = `
+          <div class="state-box">
+            <strong>Активностей пока нет</strong>
+            <div>Как только бот напишет или позвонит контрагенту, его имя сразу появится здесь.</div>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = filtered.map(t => {
+        const callChip = t.calls_count > 0
+          ? `<span class="meta-chip call">
+               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+               Звонки: ${t.calls_count}${t.recordings_count > 0 ? " · аудио" : ""}
+             </span>`
+          : "";
+        const msgChip = t.messages_count > 0 ? `<span class="meta-chip msg">Сообщения: ${t.messages_count}</span>` : "";
+        const debtChip = t.debt > 0 ? `<span class="meta-chip debt">Долг: ${Number(t.debt).toLocaleString("ru-RU")} ${esc(t.currency)}</span>` : "";
+
+        return `
+          <button class="thread-card" onclick="openChat('${esc(t.thread_id)}')">
+            <div class="avatar" style="background:${avatarStyle(t.name)};">${esc(initials(t.name))}</div>
+            <div class="thread-main">
+              <div class="thread-top">
+                <div class="thread-name">${esc(t.name)}</div>
+                <div class="thread-time">${esc(formatShortTime(t.last_activity_at))}</div>
+              </div>
+              <div class="thread-preview">${esc(t.last_preview || t.subtitle)}</div>
+              <div class="thread-meta">${callChip}${msgChip}${debtChip}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    const PLAY_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
+    const PAUSE_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+
+    const EVENT_LABELS = {
+      thank_you: "Благодарность за покупку",
+      warning_1: "Предупреждение 1/3",
+      warning_2: "Предупреждение 2/3",
+      warning_3: "Финальное предупреждение 3/3",
+    };
+
+    function stopActiveAudio() {
+      if (activeAudio) {
+        try { activeAudio.pause(); } catch (_) {}
+      }
+      if (activePlayerId) {
+        const prevBtn = document.getElementById(`playBtn-${activePlayerId}`);
+        if (prevBtn) prevBtn.innerHTML = PLAY_SVG;
+      }
+      activeAudio = null;
+      activePlayerId = null;
+    }
+
+    function openChat(threadId) {
+      haptic("light");
+      stopActiveAudio();
+      currentThreadId = threadId;
+      const th = threadMap[threadId];
+      if (!th) return;
+      renderChatContent(th);
+      document.getElementById("shell").classList.add("chat-open");
+      try { tg?.BackButton?.show?.(); } catch (_) {}
+    }
+
+    function closeChat() {
+      haptic("light");
+      stopActiveAudio();
+      currentThreadId = null;
+      document.getElementById("shell").classList.remove("chat-open");
+      try { tg?.BackButton?.hide?.(); } catch (_) {}
+    }
+
+    function renderChatContent(th) {
+      document.getElementById("chatName").textContent = th.name;
+      const debtPart = th.debt > 0 ? ` · Долг ${Number(th.debt).toLocaleString("ru-RU")} ${th.currency}` : "";
+      document.getElementById("chatSub").textContent = `${th.subtitle}${debtPart}`;
+      const av = document.getElementById("chatAvatar");
+      av.textContent = initials(th.name);
+      av.style.background = avatarStyle(th.name);
+
+      const wrap = document.getElementById("chatTimeline");
+      const items = th.items || [];
+      if (!items.length) {
+        wrap.innerHTML = `<div class="state-box"><strong>История пуста</strong><div>Сообщений и звонков пока нет.</div></div>`;
+        return;
+      }
+
+      let html = "";
+      let lastDay = "";
+      items.forEach((item, idx) => {
+        const day = formatDayLabel(item.created_at);
+        if (day !== lastDay) {
+          lastDay = day;
+          html += `<div class="date-divider">${esc(day)}</div>`;
+        }
+
+        if (item.event_type === "call_attempt") {
+          const failed = item.status === "failed";
+          const pid = `c${idx}`;
+          const recUrl = resolveRecordingUrl(item.call_recording_path);
+          html += `
+            <div class="call-card ${failed ? "failed" : ""}">
+              <div class="call-head">
+                <div class="call-title-row">
+                  <div class="call-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="call-title">Голосовой звонок · Zephyr</div>
+                    <div class="call-sub">${failed ? "Не дозвонился" : (recUrl ? "Запись разговора прикреплена" : "Звонок выполнен")}${item.account_phone ? ` · ${esc(item.account_phone)}` : ""}</div>
+                  </div>
+                </div>
+                <div class="thread-time">${esc(formatClock(item.created_at))}</div>
+              </div>
+
+              ${recUrl ? `
+                <div class="player">
+                  <button class="play-btn" id="playBtn-${pid}" aria-label="Воспроизвести запись" onclick="toggleAudio('${pid}', '${esc(recUrl)}')">${PLAY_SVG}</button>
+                  <div class="player-track">
+                    <div class="progress-rail" onclick="seekAudio(event, '${pid}')">
+                      <div class="progress-bg"><div class="progress-fill" id="prog-${pid}"></div></div>
+                    </div>
+                    <div class="player-times">
+                      <span id="cur-${pid}">0:00</span>
+                      <span id="dur-${pid}">Аудиозапись MP3</span>
+                    </div>
+                  </div>
+                </div>
+              ` : ""}
+
+              ${item.error_text ? `
+                <div class="script-box" style="color:#fca5a5;border-color:rgba(239,68,68,0.3);">
+                  <div class="script-lbl" style="color:#fca5a5;">Причина сбоя</div>
+                  ${esc(item.error_text)}
+                </div>
+              ` : ""}
+
+              ${item.message_text ? `
+                <div class="script-box">
+                  <div class="script-lbl">Озвучено ботом (Zephyr)</div>
+                  ${esc(item.message_text)}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        } else {
+          const failed = item.status === "failed";
+          const tag = EVENT_LABELS[item.event_type] || "Сообщение бота";
+          const body = failed && item.error_text ? `Ошибка отправки: ${item.error_text}` : (item.message_text || "");
+          html += `
+            <div class="bubble-wrap out">
+              <div class="bubble ${failed ? "failed" : ""}">
+                <div class="bubble-tag">${esc(tag)}</div>
+                <div>${esc(body)}</div>
+                <div class="bubble-foot">
+                  ${item.account_phone ? `<span>${esc(item.account_phone)}</span>` : ""}
+                  <span>${esc(formatClock(item.created_at))}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      wrap.innerHTML = html;
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function toggleAudio(pid, url) {
+      haptic("light");
+      const btn = document.getElementById(`playBtn-${pid}`);
+      const prog = document.getElementById(`prog-${pid}`);
+      const curEl = document.getElementById(`cur-${pid}`);
+      const durEl = document.getElementById(`dur-${pid}`);
+
+      if (activePlayerId === pid && activeAudio) {
+        if (activeAudio.paused) {
+          activeAudio.play().catch(() => {});
+          btn.innerHTML = PAUSE_SVG;
+        } else {
+          activeAudio.pause();
+          btn.innerHTML = PLAY_SVG;
+        }
+        return;
+      }
+
+      stopActiveAudio();
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      activeAudio = audio;
+      activePlayerId = pid;
+      btn.innerHTML = PAUSE_SVG;
+
+      audio.addEventListener("loadedmetadata", () => {
+        if (durEl) durEl.textContent = formatDur(audio.duration);
+      });
+      audio.addEventListener("timeupdate", () => {
+        if (curEl) curEl.textContent = formatDur(audio.currentTime);
+        if (audio.duration && prog) {
+          prog.style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
+        }
+      });
+      audio.addEventListener("ended", () => {
+        btn.innerHTML = PLAY_SVG;
+        if (prog) prog.style.width = "0%";
+        if (curEl) curEl.textContent = "0:00";
+      });
+      audio.addEventListener("error", () => {
+        btn.innerHTML = PLAY_SVG;
+        if (durEl) durEl.textContent = "Ошибка аудио";
+      });
+
+      audio.play().catch(() => { btn.innerHTML = PLAY_SVG; });
+    }
+
+    function seekAudio(ev, pid) {
+      if (activePlayerId !== pid || !activeAudio || !activeAudio.duration) return;
+      const rect = ev.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      activeAudio.currentTime = ratio * activeAudio.duration;
+    }
+
+    loadData(false);
+  </script>
+</body>
+</html>
